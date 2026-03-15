@@ -1,0 +1,267 @@
+{% extends "gallery/base.html" %}
+{% block title %}Dashboard — MC Weddings{% endblock %}
+ 
+{% block extra_css %}
+<style>
+  .dash-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+ 
+  .dash-heading {
+    margin-bottom: 2.5rem;
+  }
+ 
+  .dash-heading h1 {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 300;
+    color: var(--ink);
+  }
+ 
+  .dash-heading p {
+    color: var(--ink-muted);
+    font-size: 14px;
+    margin-top: 0.3rem;
+  }
+ 
+  /* STATS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+ 
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--cream-dark);
+    padding: 1.5rem;
+    text-align: center;
+  }
+ 
+  .stat-card .num {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: var(--gold);
+    line-height: 1;
+  }
+ 
+  .stat-card .lbl {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-top: 6px;
+  }
+ 
+  /* ACTIONS */
+  .actions-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+ 
+  /* TABLE */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+ 
+  .weddings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+ 
+  .weddings-table th {
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--cream-dark);
+    font-weight: 500;
+  }
+ 
+  .weddings-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--cream-dark);
+    color: var(--ink-soft);
+    vertical-align: middle;
+  }
+ 
+  .weddings-table tr:hover td {
+    background: var(--cream);
+  }
+ 
+  .wedding-name {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--ink);
+  }
+ 
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+  }
+ 
+  .badge-public {
+    background: #eaf3de;
+    color: #3b6d11;
+  }
+ 
+  .badge-private {
+    background: var(--cream-dark);
+    color: var(--ink-muted);
+  }
+ 
+  .table-actions {
+    display: flex;
+    gap: 8px;
+  }
+ 
+  .btn-sm {
+    display: inline-block;
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    border: 1px solid var(--cream-dark);
+    color: var(--ink-muted);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+ 
+  .btn-sm:hover { border-color: var(--gold); color: var(--gold); }
+ 
+  .btn-sm-danger:hover { border-color: #c0392b; color: #c0392b; }
+ 
+  /* EMPTY */
+  .empty-dash {
+    text-align: center;
+    padding: 4rem 2rem;
+    border: 1px dashed var(--cream-dark);
+    background: var(--white);
+  }
+ 
+  .empty-dash p {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-style: italic;
+    color: var(--ink-muted);
+    margin-bottom: 1.5rem;
+  }
+ 
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: 1fr; }
+    .weddings-table thead { display: none; }
+    .weddings-table td { display: block; padding: 6px 12px; }
+  }
+</style>
+{% endblock %}
+ 
+{% block content %}
+<div class="dash-wrap">
+ 
+  <!-- HEADING -->
+  <div class="dash-heading">
+    <h1>Karibu, {{ user.username }}</h1>
+    <p>Simamia harusi, picha na video zako zote hapa.</p>
+  </div>
+ 
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="num">{{ total_weddings }}</div>
+      <div class="lbl">Harusi</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">{{ total_photos }}</div>
+      <div class="lbl">Picha</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">{{ total_videos }}</div>
+      <div class="lbl">Video</div>
+    </div>
+  </div>
+ 
+  <!-- ACTIONS -->
+  <div class="actions-row">
+    <a href="{% url 'gallery:wedding_create' %}" class="btn btn-gold">+ Ongeza Harusi Mpya</a>
+    <a href="{% url 'gallery:home' %}" class="btn btn-outline">Tazama Ukurasa wa Wageni</a>
+  </div>
+ 
+  <!-- WEDDINGS LIST -->
+  <h2 class="section-title">Harusi Zako</h2>
+ 
+  {% if weddings %}
+    <table class="weddings-table">
+      <thead>
+        <tr>
+          <th>Harusi</th>
+          <th>Tarehe</th>
+          <th>Picha</th>
+          <th>Video</th>
+          <th>Hali</th>
+          <th>Vitendo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for wedding in weddings %}
+        <tr>
+          <td>
+            <div class="wedding-name">{{ wedding.bride_name }} &amp; {{ wedding.groom_name }}</div>
+            <div style="font-size:12px;color:var(--ink-muted);margin-top:2px">{{ wedding.location }}</div>
+          </td>
+          <td>{{ wedding.wedding_date|date:"d M Y" }}</td>
+          <td>{{ wedding.total_photos }}</td>
+          <td>{{ wedding.total_videos }}</td>
+          <td>
+            {% if wedding.is_public %}
+              <span class="badge badge-public">Inaonekana</span>
+            {% else %}
+              <span class="badge badge-private">Siri</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="table-actions">
+              <a href="{% url 'gallery:wedding_manage' wedding.pk %}" class="btn-sm">Simamia</a>
+              <a href="{% url 'gallery:upload_photos' wedding.pk %}" class="btn-sm">+ Picha</a>
+              <a href="{% url 'gallery:upload_video' wedding.pk %}" class="btn-sm">+ Video</a>
+              <a href="{% url 'gallery:wedding_edit' wedding.pk %}" class="btn-sm">Hariri</a>
+              <a href="{% url 'gallery:wedding_delete' wedding.pk %}" class="btn-sm btn-sm-danger">Futa</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+ 
+  {% else %}
+    <div class="empty-dash">
+      <p>Bado hujaweka harusi yoyote.</p>
+      <a href="{% url 'gallery:wedding_create' %}" class="btn btn-gold">+ Ongeza Harusi ya Kwanza</a>
+    </div>
+  {% endif %}
+ 
+</div>
+{% endblock %}
+ 
