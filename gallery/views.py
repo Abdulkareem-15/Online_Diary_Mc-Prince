@@ -206,7 +206,6 @@ def upload_video(request, wedding_pk):
         'wedding': wedding,
     })
 
-
 # ============================================================
 # SIMAMIA HARUSI — MC anaona picha zake zote
 # ============================================================
@@ -226,7 +225,7 @@ def wedding_manage(request, pk):
 
 
 # ============================================================
-# FUTA PICHA (AJAX)
+# FUTA PICHA NA VIDEO (AJAX)
 # ============================================================
 @login_required
 def photo_delete(request, pk):
@@ -236,5 +235,12 @@ def photo_delete(request, pk):
         return JsonResponse({'status': 'ok'})
     return JsonResponse({'status': 'error'}, status=400)
 
+@login_required
+def video_delete(request, pk):
+    video = get_object_or_404(Video, pk=pk, wedding__mc=request.user)
+    if request.method == 'POST':
+        video.delete()
+        return JsonResponse({'status': 'ok'})
+    return JsonResponse({'status': 'error'}, status=400)
 
 # Create your views here.

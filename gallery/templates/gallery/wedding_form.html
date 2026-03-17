@@ -1,0 +1,145 @@
+{% extends "gallery/base.html" %}
+{% block title %}{% if wedding %}Hariri Harusi{% else %}Harusi Mpya{% endif %} — MC Weddings{% endblock %}
+ 
+{% block extra_css %}
+<style>
+  .form-wrap { max-width: 700px; margin: 0 auto; padding: 3rem 2rem; }
+  .form-heading { margin-bottom: 2.5rem; }
+  .form-heading h1 { font-family: var(--font-display); font-size: 2.2rem; font-weight: 300; color: var(--ink); }
+  .form-heading p { color: var(--ink-muted); font-size: 14px; margin-top: 0.3rem; }
+  .form-card { background: var(--white); border: 1px solid var(--cream-dark); padding: 2.5rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 1.4rem; }
+  .field label { display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px; font-weight: 500; }
+  .field input[type="text"], .field input[type="date"], .field textarea, .field select {
+    width: 100%; padding: 11px 14px; border: 1px solid var(--cream-dark); background: var(--cream);
+    font-family: var(--font-body); font-size: 14px; color: var(--ink); outline: none;
+    transition: border-color 0.2s; border-radius: 2px;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--gold); background: var(--white); }
+  .field textarea { resize: vertical; min-height: 90px; }
+  .field-file { border: 1px dashed var(--cream-dark); padding: 1.5rem; text-align: center; background: var(--cream); cursor: pointer; border-radius: 2px; transition: border-color 0.2s; }
+  .field-file:hover { border-color: var(--gold); }
+  .field-file input { display: none; }
+  .field-file-label { font-size: 13px; color: var(--ink-muted); cursor: pointer; }
+  .field-file-label span { color: var(--gold); text-decoration: underline; }
+  .field-checkbox { display: flex; align-items: center; gap: 10px; margin-bottom: 1.4rem; }
+  .field-checkbox input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; }
+  .field-checkbox label { font-size: 14px; color: var(--ink-soft); cursor: pointer; }
+  .field-error { font-size: 12px; color: #c0392b; margin-top: 4px; }
+  .form-divider { height: 1px; background: var(--cream-dark); margin: 1.5rem 0; }
+  .form-section-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem; }
+  .form-actions { display: flex; gap: 1rem; margin-top: 2rem; align-items: center; }
+  #cover-preview { display: none; margin-top: 10px; width: 100%; max-height: 180px; object-fit: cover; border: 1px solid var(--cream-dark); }
+</style>
+{% endblock %}
+ 
+{% block content %}
+<div class="form-wrap">
+  <div class="form-heading">
+    <h1>{% if wedding %}Hariri Harusi{% else %}Harusi Mpya{% endif %}</h1>
+    <p>{% if wedding %}Sasisha maelezo ya harusi hii.{% else %}Ongeza harusi mpya kwenye gallery yako.{% endif %}</p>
+  </div>
+ 
+  <div class="form-card">
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+ 
+      <p class="form-section-label">Majina ya Wanandoa</p>
+      <div class="form-row">
+        <div class="field">
+          <label for="id_bride_name">Jina la Bibi</label>
+          <input type="text" name="bride_name" id="id_bride_name"
+                 value="{{ form.bride_name.value|default:'' }}"
+                 placeholder="Mfano: Amina Hassan" required>
+          {% if form.bride_name.errors %}<div class="field-error">{{ form.bride_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="id_groom_name">Jina la Bwana</label>
+          <input type="text" name="groom_name" id="id_groom_name"
+                 value="{{ form.groom_name.value|default:'' }}"
+                 placeholder="Mfano: Juma Ali" required>
+          {% if form.groom_name.errors %}<div class="field-error">{{ form.groom_name.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+ 
+      <div class="form-divider"></div>
+ 
+      <p class="form-section-label">Tarehe na Mahali</p>
+      <div class="form-row">
+        <div class="field">
+          <label for="id_wedding_date">Tarehe ya Harusi</label>
+          <input type="date" name="wedding_date" id="id_wedding_date"
+                 value="{{ form.wedding_date.value|default:'' }}" required>
+          {% if form.wedding_date.errors %}<div class="field-error">{{ form.wedding_date.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="id_location">Mahali</label>
+          <input type="text" name="location" id="id_location"
+                 value="{{ form.location.value|default:'' }}"
+                 placeholder="Mfano: Dar es Salaam" required>
+          {% if form.location.errors %}<div class="field-error">{{ form.location.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+ 
+      <div class="form-divider"></div>
+ 
+      <p class="form-section-label">Maelezo (Hiari)</p>
+      <div class="field">
+        <label for="id_description">Maelezo ya Harusi</label>
+        <textarea name="description" id="id_description"
+                  placeholder="Andika maelezo mafupi kuhusu harusi hii...">{{ form.description.value|default:'' }}</textarea>
+      </div>
+ 
+      <div class="form-divider"></div>
+ 
+      <p class="form-section-label">Picha ya Jalada (Hiari)</p>
+      <div class="field">
+        <div class="field-file" onclick="document.getElementById('id_cover_image').click()">
+          <input type="file" name="cover_image" id="id_cover_image"
+                 accept="image/*" onchange="previewCover(this)">
+          <label class="field-file-label">
+            Bonyeza hapa <span>kuchagua picha</span>
+          </label>
+        </div>
+        <img id="cover-preview" src="" alt="Preview">
+        {% if wedding and wedding.cover_image %}
+          <div style="margin-top:8px;font-size:12px;color:var(--ink-muted)">
+            Picha ya sasa: <a href="{{ wedding.cover_image.url }}" target="_blank" style="color:var(--gold)">tazama</a>
+          </div>
+        {% endif %}
+      </div>
+ 
+      <div class="form-divider"></div>
+ 
+      <div class="field-checkbox">
+        <input type="checkbox" name="is_public" id="id_is_public"
+               {% if form.is_public.value %}checked{% endif %}>
+        <label for="id_is_public">Inaonekana kwa wageni (public)</label>
+      </div>
+ 
+      <div class="form-actions">
+        <button type="submit" class="btn btn-gold">
+          {% if wedding %}Hifadhi Mabadiliko{% else %}Ongeza Harusi{% endif %}
+        </button>
+        <a href="{% url 'gallery:dashboard' %}" class="btn btn-outline">Rudi Dashboard</a>
+      </div>
+ 
+    </form>
+  </div>
+</div>
+{% endblock %}
+ 
+{% block extra_js %}
+<script>
+  function previewCover(input) {
+    const preview = document.getElementById('cover-preview');
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => { preview.src = e.target.result; preview.style.display = 'block'; };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+</script>
+{% endblock %}

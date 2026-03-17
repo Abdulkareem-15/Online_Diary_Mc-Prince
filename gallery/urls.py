@@ -20,7 +20,7 @@ urlpatterns = [
     # Kupakia picha na video
     path('dashboard/harusi/<int:wedding_pk>/picha/pakia/', views.upload_photos, name='upload_photos'),
     path('dashboard/harusi/<int:wedding_pk>/video/pakia/', views.upload_video, name='upload_video'),
-
+    path('video/<int:pk>/futa/', views.video_delete, name='video_delete'),
     # Kufuta picha (AJAX)
     path('picha/<int:pk>/futa/', views.photo_delete, name='photo_delete'),
 ]

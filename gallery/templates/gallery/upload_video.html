@@ -1,0 +1,327 @@
+{% extends "gallery/base.html" %}
+{% block title %}Pakia Video — {{ wedding }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-wrap { max-width: 900px; margin: 0 auto; padding: 2.5rem 2rem; }
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+  .page-header h1 { font-family: var(--font-display); font-size: 2rem; font-weight: 300; color: var(--ink); }
+  .page-header p { font-size: 13px; color: var(--ink-muted); margin-top: 0.2rem; }
+
+  .upload-layout { display: grid; grid-template-columns: 1fr 300px; gap: 1.5rem; }
+  @media (max-width: 768px) { .upload-layout { grid-template-columns: 1fr; } }
+
+  /* MAIN CARD */
+  .main-card { background: var(--white); border: 1px solid var(--cream-dark); padding: 2rem; border-radius: 4px; }
+  .section-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; font-weight: 500; }
+  .form-divider { height: 1px; background: var(--cream-dark); margin: 1.5rem 0; }
+
+  .field { margin-bottom: 1.2rem; }
+  .field label { display: block; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 5px; }
+  .field input[type="text"], .field select, .field textarea {
+    width: 100%; padding: 11px 14px; border: 1px solid var(--cream-dark);
+    background: var(--cream); font-family: var(--font-body); font-size: 14px;
+    color: var(--ink); outline: none; border-radius: 2px; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--gold); background: var(--white); }
+
+  /* VIDEO DROP ZONE */
+  .video-drop {
+    border: 2px dashed var(--gold);
+    background: var(--gold-pale);
+    border-radius: 4px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .video-drop.has-file { border-style: solid; background: var(--white); }
+  .video-drop.dragover { background: #f0e6cc; border-color: var(--ink); }
+  .video-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .video-drop-icon { font-size: 2.5rem; margin-bottom: 0.6rem; pointer-events: none; }
+  .video-drop-title { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink-soft); pointer-events: none; }
+  .video-drop-hint { font-size: 12px; color: var(--ink-muted); margin-top: 0.3rem; pointer-events: none; }
+  .video-drop-hint b { color: var(--gold); }
+
+  /* VIDEO CHOSEN PREVIEW */
+  .video-chosen { display: none; margin-top: 1rem; padding: 1rem 1.2rem; background: var(--cream); border: 1px solid var(--cream-dark); border-radius: 3px; }
+  .video-chosen-inner { display: flex; align-items: center; gap: 12px; }
+  .video-chosen-icon { font-size: 1.8rem; flex-shrink: 0; }
+  .video-chosen-name { font-size: 13px; color: var(--ink); font-weight: 500; word-break: break-all; }
+  .video-chosen-size { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .video-chosen-remove { margin-left: auto; background: none; border: 1px solid var(--cream-dark); color: var(--ink-muted); padding: 4px 12px; font-size: 11px; cursor: pointer; border-radius: 2px; flex-shrink: 0; }
+  .video-chosen-remove:hover { border-color: #c0392b; color: #c0392b; }
+
+  /* VIDEO PLAYER PREVIEW */
+  #video-preview-wrap { display: none; margin-top: 1rem; }
+  #video-preview-wrap video { width: 100%; border-radius: 3px; border: 1px solid var(--cream-dark); max-height: 280px; background: #000; }
+
+  /* PROGRESS */
+  .upload-progress { display: none; margin-top: 1rem; }
+  .progress-bar-wrap { height: 5px; background: var(--cream-dark); border-radius: 3px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--gold); width: 0%; transition: width 0.4s; border-radius: 3px; }
+  .progress-label { font-size: 12px; color: var(--ink-muted); margin-top: 6px; text-align: center; }
+
+  /* THUMBNAIL UPLOAD */
+  .thumb-drop {
+    border: 1px dashed var(--cream-dark);
+    padding: 1.2rem;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .thumb-drop:hover { border-color: var(--gold); }
+  .thumb-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .thumb-drop-text { font-size: 12px; color: var(--ink-muted); pointer-events: none; }
+  .thumb-drop-text b { color: var(--gold); }
+  #thumb-preview { display: none; width: 100%; height: 100px; object-fit: cover; border-radius: 3px; margin-top: 8px; border: 1px solid var(--cream-dark); }
+
+  /* SIDEBAR */
+  .sidebar-card { background: var(--white); border: 1px solid var(--cream-dark); padding: 1.5rem; border-radius: 4px; position: sticky; top: 80px; }
+  .sidebar-title { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem; font-weight: 500; }
+  .btn-upload { width: 100%; padding: 13px; background: var(--ink); color: var(--cream); font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; border: none; cursor: pointer; border-radius: 2px; transition: background 0.2s; margin-top: 1.2rem; }
+  .btn-upload:hover { background: var(--gold); color: var(--ink); }
+  .btn-upload:disabled { background: var(--ink-muted); cursor: not-allowed; }
+  .btn-back { display: block; text-align: center; margin-top: 0.8rem; font-size: 12px; color: var(--ink-muted); text-decoration: none; }
+  .btn-back:hover { color: var(--gold); }
+  .sidebar-info { font-size: 12px; color: var(--ink-muted); line-height: 1.7; margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--cream-dark); list-style: none; }
+  .sidebar-info li::before { content: "✓ "; color: var(--gold); }
+
+  .file-size-warn { display: none; font-size: 12px; color: #c0392b; margin-top: 6px; padding: 6px 10px; background: #fdf0ee; border-radius: 2px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+  <div class="page-header">
+    <div>
+      <h1>Pakia Video</h1>
+      <p>{{ wedding.bride_name }} &amp; {{ wedding.groom_name }} &mdash; {{ wedding.wedding_date|date:"d F Y" }}</p>
+    </div>
+    <a href="{% url 'gallery:wedding_manage' wedding.pk %}" class="btn btn-outline">&#8592; Rudi Simamia</a>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" id="upload-form">
+    {% csrf_token %}
+
+    <div class="upload-layout">
+
+      <!-- LEFT: MAIN FORM -->
+      <div class="main-card">
+
+        <!-- Maelezo -->
+        <p class="section-label">Maelezo ya Video</p>
+        <div class="field">
+          <label for="id_title">Kichwa cha Video *</label>
+          <input type="text" name="title" id="id_title" placeholder="Mfano: Highlight ya Harusi" required>
+        </div>
+        <div class="field">
+          <label for="id_category">Aina ya Video</label>
+          <select name="category" id="id_category">
+            <option value="highlight">&#127942; Highlight / Best moments</option>
+            <option value="ceremony">&#128149; Sherehe kuu</option>
+            <option value="reception">&#127803; Reception / Karamu</option>
+            <option value="behind_scenes">&#127910; Nyuma ya pazia</option>
+            <option value="other">&#127916; Nyingine</option>
+          </select>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- Video File -->
+        <p class="section-label">Faili la Video *</p>
+        <div class="video-drop" id="video-drop">
+          <input type="file" name="video_file" id="id_video_file" accept="video/mp4,video/quicktime,video/avi,video/webm" required>
+          <div class="video-drop-icon">&#127916;</div>
+          <div class="video-drop-title">Buruta video hapa</div>
+          <div class="video-drop-hint">au <b>bonyeza kuchagua</b> &mdash; MP4, MOV, AVI</div>
+        </div>
+        <div class="file-size-warn" id="size-warn">&#9888; Video ni kubwa sana! Max 500MB</div>
+
+        <!-- Video iliyochaguliwa -->
+        <div class="video-chosen" id="video-chosen">
+          <div class="video-chosen-inner">
+            <div class="video-chosen-icon">&#127916;</div>
+            <div>
+              <div class="video-chosen-name" id="video-name"></div>
+              <div class="video-chosen-size" id="video-size"></div>
+            </div>
+            <button type="button" class="video-chosen-remove" onclick="clearVideo()">Badilisha</button>
+          </div>
+        </div>
+
+        <!-- Video preview -->
+        <div id="video-preview-wrap">
+          <video id="video-preview" controls></video>
+        </div>
+
+        <!-- Progress -->
+        <div class="upload-progress" id="upload-progress">
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <div class="progress-label" id="progress-label">Inapakia video...</div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- Thumbnail -->
+        <p class="section-label">Picha ya Jalada ya Video (Hiari)</p>
+        <div class="thumb-drop" id="thumb-drop">
+          <input type="file" name="thumbnail" id="id_thumbnail" accept="image/*">
+          <div class="thumb-drop-text">Bonyeza kuchagua thumbnail au <b>acha Django itengeneze yenyewe</b></div>
+          <img id="thumb-preview" src="" alt="Thumbnail preview">
+        </div>
+
+      </div>
+
+      <!-- RIGHT: SIDEBAR -->
+      <div class="sidebar-card">
+        <div class="sidebar-title">Hali ya Upakiaji</div>
+
+        <div style="font-size:13px;color:var(--ink-muted);line-height:1.8">
+          <div id="status-title" style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+            <span id="status-icon" style="font-size:1.2rem">&#9744;</span>
+            <span id="status-text">Chagua video kwanza</span>
+          </div>
+          <div id="status-thumb" style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+            <span style="font-size:1.2rem">&#9744;</span>
+            <span>Thumbnail (hiari)</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-upload" id="submit-btn" disabled>
+          Pakia Video
+        </button>
+        <a href="{% url 'gallery:wedding_manage' wedding.pk %}" class="btn-back">Rudi bila kupakia</a>
+
+        <ul class="sidebar-info">
+          <li>Max ukubwa: 500MB</li>
+          <li>MP4, MOV, AVI, WEBM</li>
+          <li>Thumbnail itatengenezwa kiautomatiki kama hukiweka</li>
+        </ul>
+      </div>
+
+    </div>
+  </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const videoInput = document.getElementById('id_video_file');
+  const thumbInput = document.getElementById('id_thumbnail');
+  const submitBtn = document.getElementById('submit-btn');
+
+  // Video file change
+  videoInput.addEventListener('change', function() {
+    const f = this.files[0];
+    if (!f) return;
+
+    // Angalia ukubwa
+    if (f.size > 500 * 1024 * 1024) {
+      document.getElementById('size-warn').style.display = 'block';
+      this.value = '';
+      return;
+    }
+    document.getElementById('size-warn').style.display = 'none';
+
+    // Onyesha info
+    document.getElementById('video-name').textContent = f.name;
+    document.getElementById('video-size').textContent = formatSize(f.size);
+    document.getElementById('video-chosen').style.display = 'block';
+    document.getElementById('video-drop').classList.add('has-file');
+
+    // Preview
+    const url = URL.createObjectURL(f);
+    const preview = document.getElementById('video-preview');
+    preview.src = url;
+    document.getElementById('video-preview-wrap').style.display = 'block';
+
+    // Status
+    document.getElementById('status-icon').textContent = '&#9745;';
+    document.getElementById('status-text').textContent = f.name.length > 25 ? f.name.substring(0,25) + '...' : f.name;
+    document.getElementById('status-icon').style.color = 'var(--gold)';
+
+    submitBtn.disabled = false;
+
+    // Angalia kama title imejazwa
+    checkTitle();
+  });
+
+  // Title change
+  document.getElementById('id_title').addEventListener('input', checkTitle);
+
+  function checkTitle() {
+    const hasVideo = videoInput.files && videoInput.files.length > 0;
+    const hasTitle = document.getElementById('id_title').value.trim().length > 0;
+    submitBtn.disabled = !(hasVideo && hasTitle);
+  }
+
+  // Thumbnail preview
+  thumbInput.addEventListener('change', function() {
+    const f = this.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById('thumb-preview');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(f);
+  });
+
+  function clearVideo() {
+    videoInput.value = '';
+    document.getElementById('video-chosen').style.display = 'none';
+    document.getElementById('video-preview-wrap').style.display = 'none';
+    document.getElementById('video-drop').classList.remove('has-file');
+    document.getElementById('video-preview').src = '';
+    submitBtn.disabled = true;
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  // Drag & drop kwenye video drop zone
+  const vDrop = document.getElementById('video-drop');
+  vDrop.addEventListener('dragover', e => { e.preventDefault(); vDrop.classList.add('dragover'); });
+  vDrop.addEventListener('dragleave', () => vDrop.classList.remove('dragover'));
+  vDrop.addEventListener('drop', e => {
+    e.preventDefault();
+    vDrop.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('video/')) {
+      const dt = new DataTransfer();
+      dt.items.add(f);
+      videoInput.files = dt.files;
+      videoInput.dispatchEvent(new Event('change'));
+    }
+  });
+
+  // Progress
+  document.getElementById('upload-form').addEventListener('submit', function() {
+    const f = videoInput.files[0];
+    if (!f) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Inapakia...';
+    const prog = document.getElementById('upload-progress');
+    const bar = document.getElementById('progress-bar');
+    const label = document.getElementById('progress-label');
+    prog.style.display = 'block';
+    let pct = 0;
+    const iv = setInterval(() => {
+      pct = Math.min(pct + Math.random() * 8, 90);
+      bar.style.width = pct + '%';
+      label.textContent = 'Inapakia ' + formatSize(f.size) + '... ' + Math.round(pct) + '%';
+    }, 500);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,393 @@
+{% extends "gallery/base.html" %}
+{% block title %}Simamia — {{ wedding }}{% endblock %}
+ 
+{% block extra_css %}
+<style>
+  .page-wrap { max-width: 1100px; margin: 0 auto; padding: 2.5rem 2rem; }
+ 
+  /* HEADER */
+  .manage-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+  .manage-header h1 { font-family: var(--font-display); font-size: 2rem; font-weight: 300; color: var(--ink); }
+  .manage-header p { font-size: 13px; color: var(--ink-muted); margin-top: 0.3rem; }
+  .header-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; }
+ 
+  /* STATS ROW */
+  .stats-mini { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .stat-mini { background: var(--white); border: 1px solid var(--cream-dark); padding: 0.8rem 1.2rem; display: flex; align-items: center; gap: 10px; border-radius: 3px; }
+  .stat-mini-num { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; color: var(--gold); line-height: 1; }
+  .stat-mini-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+ 
+  /* TABS */
+  .tabs { display: flex; border-bottom: 1px solid var(--cream-dark); margin-bottom: 1.5rem; gap: 0; }
+  .tab-btn { padding: 0.8rem 1.5rem; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.2s; margin-bottom: -1px; }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+ 
+  /* TOOLBAR */
+  .section-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.8rem; }
+  .section-toolbar-left { display: flex; align-items: center; gap: 1rem; }
+  .filter-select { padding: 7px 12px; border: 1px solid var(--cream-dark); background: var(--cream); font-family: var(--font-body); font-size: 12px; color: var(--ink); outline: none; border-radius: 2px; cursor: pointer; }
+  .filter-select:focus { border-color: var(--gold); }
+  .sort-label { font-size: 12px; color: var(--ink-muted); }
+ 
+  /* PHOTO GRID */
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; }
+  .photo-item { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--cream-dark); border-radius: 2px; cursor: pointer; }
+  .photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
+  .photo-item:hover img { transform: scale(1.06); }
+  .photo-overlay { position: absolute; inset: 0; background: rgba(26,22,18,0); transition: background 0.25s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .photo-item:hover .photo-overlay { background: rgba(26,22,18,0.6); }
+  .photo-actions { display: none; flex-direction: column; align-items: center; gap: 6px; }
+  .photo-item:hover .photo-actions { display: flex; }
+  .photo-action-btn { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.4); padding: 5px 14px; font-size: 11px; letter-spacing: 0.08em; cursor: pointer; border-radius: 2px; transition: all 0.15s; width: 100px; text-align: center; }
+  .photo-action-btn:hover { background: white; color: var(--ink); }
+  .photo-action-btn.danger:hover { background: #c0392b; border-color: #c0392b; color: white; }
+  .photo-star { position: absolute; top: 6px; left: 6px; font-size: 14px; }
+  .photo-album-tag { position: absolute; bottom: 4px; left: 4px; background: rgba(26,22,18,0.7); color: rgba(255,255,255,0.85); font-size: 9px; padding: 2px 6px; border-radius: 2px; white-space: nowrap; overflow: hidden; max-width: calc(100% - 8px); text-overflow: ellipsis; }
+  .photo-select { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; accent-color: var(--gold); cursor: pointer; display: none; }
+  .photo-item:hover .photo-select { display: block; }
+  .photo-select:checked { display: block; }
+ 
+  /* BULK ACTIONS */
+  .bulk-bar { display: none; align-items: center; gap: 1rem; padding: 0.8rem 1rem; background: var(--gold-pale); border: 1px solid var(--gold); border-radius: 3px; margin-bottom: 1rem; }
+  .bulk-bar.show { display: flex; }
+  .bulk-count { font-size: 13px; color: var(--ink); font-weight: 500; }
+  .bulk-btn { font-size: 11px; padding: 5px 14px; border-radius: 2px; border: 1px solid var(--cream-dark); background: white; color: var(--ink-muted); cursor: pointer; transition: all 0.15s; }
+  .bulk-btn:hover { border-color: #c0392b; color: #c0392b; }
+  .bulk-clear { margin-left: auto; font-size: 11px; color: var(--ink-muted); background: none; border: none; cursor: pointer; text-decoration: underline; }
+ 
+  /* VIDEO LIST */
+  .video-list { display: flex; flex-direction: column; gap: 8px; }
+  .video-row { display: flex; align-items: center; gap: 1rem; background: var(--white); border: 1px solid var(--cream-dark); padding: 0.9rem 1.2rem; border-radius: 3px; transition: border-color 0.2s; }
+  .video-row:hover { border-color: var(--gold); }
+  .video-thumb { width: 90px; height: 56px; object-fit: cover; border-radius: 2px; flex-shrink: 0; background: var(--ink); }
+  .video-thumb-ph { width: 90px; height: 56px; background: var(--ink-soft); border-radius: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 22px; }
+  .video-info { flex: 1; min-width: 0; }
+  .video-title-row { font-family: var(--font-display); font-size: 1rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .video-meta { display: flex; gap: 1rem; margin-top: 3px; flex-wrap: wrap; }
+  .video-cat { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+  .video-date { font-size: 11px; color: var(--ink-muted); }
+  .video-dur { font-size: 11px; color: var(--ink-muted); }
+  .video-row-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .v-btn { font-size: 11px; padding: 5px 12px; border: 1px solid var(--cream-dark); background: transparent; color: var(--ink-muted); cursor: pointer; border-radius: 2px; transition: all 0.15s; text-decoration: none; }
+  .v-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .v-btn.danger:hover { border-color: #c0392b; color: #c0392b; }
+ 
+  /* EMPTY */
+  .empty-section { padding: 3rem; text-align: center; border: 1px dashed var(--cream-dark); border-radius: 3px; }
+  .empty-section p { font-family: var(--font-display); font-size: 1.1rem; font-style: italic; color: var(--ink-muted); margin-bottom: 1rem; }
+ 
+  /* ALBUMS TAB */
+  .albums-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+  .album-card { background: var(--white); border: 1px solid var(--cream-dark); padding: 1.2rem; border-radius: 3px; transition: border-color 0.2s; }
+  .album-card:hover { border-color: var(--gold); }
+  .album-card-name { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink); }
+  .album-card-count { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+  .album-add { border: 1px dashed var(--cream-dark); padding: 1.2rem; border-radius: 3px; text-align: center; cursor: pointer; transition: all 0.2s; background: transparent; width: 100%; }
+  .album-add:hover { border-color: var(--gold); background: var(--gold-pale); }
+  .album-add-text { font-size: 13px; color: var(--ink-muted); }
+ 
+  /* Modal ya album mpya */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(26,22,18,0.7); z-index: 500; align-items: center; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: var(--cream); padding: 2rem; width: 100%; max-width: 400px; border-radius: 4px; }
+  .modal-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 300; margin-bottom: 1.2rem; }
+  .modal-field label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); display: block; margin-bottom: 5px; }
+  .modal-field input { width: 100%; padding: 10px 12px; border: 1px solid var(--cream-dark); background: var(--white); font-family: var(--font-body); font-size: 14px; color: var(--ink); outline: none; border-radius: 2px; margin-bottom: 1rem; }
+  .modal-field input:focus { border-color: var(--gold); }
+  .modal-actions { display: flex; gap: 0.8rem; }
+</style>
+{% endblock %}
+ 
+{% block content %}
+<div class="page-wrap">
+ 
+  <!-- HEADER -->
+  <div class="manage-header">
+    <div>
+      <h1>{{ wedding.bride_name }} &amp; {{ wedding.groom_name }}</h1>
+      <p>{{ wedding.wedding_date|date:"d F Y" }} &mdash; {{ wedding.location }}</p>
+    </div>
+    <div class="header-actions">
+      <a href="{% url 'gallery:upload_photos' wedding.pk %}" class="btn btn-gold">+ Pakia Picha</a>
+      <a href="{% url 'gallery:upload_video' wedding.pk %}" class="btn btn-outline">+ Pakia Video</a>
+      <a href="{% url 'gallery:wedding_detail' wedding.pk %}" class="btn btn-outline" target="_blank">Tazama &#8599;</a>
+      <a href="{% url 'gallery:wedding_edit' wedding.pk %}" class="btn btn-outline">Hariri</a>
+      <a href="{% url 'gallery:dashboard' %}" class="btn btn-outline">&#8592; Dashboard</a>
+    </div>
+  </div>
+ 
+  <!-- STATS MINI -->
+  <div class="stats-mini">
+    <div class="stat-mini">
+      <div class="stat-mini-num">{{ photos|length }}</div>
+      <div class="stat-mini-label">Picha</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-num">{{ videos|length }}</div>
+      <div class="stat-mini-label">Video</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-num">{{ albums|length }}</div>
+      <div class="stat-mini-label">Albums</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-num" style="font-size:1rem">{% if wedding.is_public %}&#9679;{% else %}&#9675;{% endif %}</div>
+      <div class="stat-mini-label">{% if wedding.is_public %}Public{% else %}Private{% endif %}</div>
+    </div>
+  </div>
+ 
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('picha', this)">Picha ({{ photos|length }})</button>
+    <button class="tab-btn" onclick="showTab('video', this)">Video ({{ videos|length }})</button>
+    <button class="tab-btn" onclick="showTab('albums', this)">Albums ({{ albums|length }})</button>
+  </div>
+ 
+  <!-- TAB: PICHA -->
+  <div id="tab-picha" class="tab-content active">
+ 
+    <!-- TOOLBAR -->
+    <div class="section-toolbar">
+      <div class="section-toolbar-left">
+        <span class="sort-label">Chuja:</span>
+        <select class="filter-select" id="album-filter" onchange="filterPhotos()">
+          <option value="">Album zote</option>
+          {% for album in albums %}
+            <option value="{{ album.pk }}">{{ album.name }}</option>
+          {% endfor %}
+          <option value="none">Bila album</option>
+        </select>
+        <select class="filter-select" id="fav-filter" onchange="filterPhotos()">
+          <option value="">Picha zote</option>
+          <option value="fav">Picha bora tu</option>
+        </select>
+      </div>
+      <div>
+        <span class="sort-label" id="selected-count" style="color:var(--gold)"></span>
+      </div>
+    </div>
+ 
+    <!-- BULK BAR -->
+    <div class="bulk-bar" id="bulk-bar">
+      <span class="bulk-count" id="bulk-count">0 zimechaguliwa</span>
+      <button class="bulk-btn" onclick="bulkDelete()">Futa zilizochaguliwa</button>
+      <button class="bulk-clear" onclick="clearSelection()">&#10005; Futa uchaguzi</button>
+    </div>
+ 
+    {% if photos %}
+      <div class="photo-grid" id="photo-grid">
+        {% for photo in photos %}
+          <div class="photo-item"
+               id="photo-{{ photo.pk }}"
+               data-album="{{ photo.album.pk|default:'none' }}"
+               data-fav="{{ photo.is_favourite|yesno:'fav,' }}">
+            <img src="{{ photo.image.url }}" alt="{{ photo.caption }}" loading="lazy">
+            <input type="checkbox" class="photo-select" onchange="updateBulkBar()" data-pk="{{ photo.pk }}">
+            {% if photo.is_favourite %}
+              <div class="photo-star">&#11088;</div>
+            {% endif %}
+            {% if photo.album %}
+              <div class="photo-album-tag">{{ photo.album.name }}</div>
+            {% endif %}
+            <div class="photo-overlay">
+              <div class="photo-actions">
+                <button class="photo-action-btn" onclick="openLightbox({{ forloop.counter0 }})">Tazama</button>
+                <button class="photo-action-btn danger" onclick="deletePhoto({{ photo.pk }}, this)">Futa</button>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-section">
+        <p>Bado hakuna picha zilizopakiwa.</p>
+        <a href="{% url 'gallery:upload_photos' wedding.pk %}" class="btn btn-gold">+ Pakia Picha</a>
+      </div>
+    {% endif %}
+ 
+  </div>
+ 
+  <!-- TAB: VIDEO -->
+  <div id="tab-video" class="tab-content">
+    {% if videos %}
+      <div class="video-list">
+        {% for video in videos %}
+          <div class="video-row" id="video-{{ video.pk }}">
+            {% if video.thumbnail %}
+              <img class="video-thumb" src="{{ video.thumbnail.url }}" alt="{{ video.title }}">
+            {% else %}
+              <div class="video-thumb-ph">&#9654;</div>
+            {% endif %}
+            <div class="video-info">
+              <div class="video-title-row">{{ video.title }}</div>
+              <div class="video-meta">
+                <span class="video-cat">{{ video.get_category_display }}</span>
+                <span class="video-date">{{ video.uploaded_at|date:"d M Y" }}</span>
+                {% if video.duration_display %}
+                  <span class="video-dur">&#9679; {{ video.duration_display }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="video-row-actions">
+              <a href="{{ video.video_file.url }}" target="_blank" class="v-btn">Tazama</a>
+              <button class="v-btn danger" onclick="deleteVideo({{ video.pk }}, this)">Futa</button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-section">
+        <p>Bado hakuna video zilizopakiwa.</p>
+        <a href="{% url 'gallery:upload_video' wedding.pk %}" class="btn btn-gold">+ Pakia Video</a>
+      </div>
+    {% endif %}
+  </div>
+ 
+  <!-- TAB: ALBUMS -->
+  <div id="tab-albums" class="tab-content">
+    <div class="albums-grid">
+      {% for album in albums %}
+        <div class="album-card">
+          <div class="album-card-name">{{ album.name }}</div>
+          <div class="album-card-count">&#128247; {{ album.photos.count }} picha</div>
+          {% if album.description %}
+            <div style="font-size:12px;color:var(--ink-muted);margin-top:6px">{{ album.description }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button class="album-add" onclick="document.getElementById('album-modal').classList.add('open')">
+        <div style="font-size:1.5rem;color:var(--gold)">+</div>
+        <div class="album-add-text">Album Mpya</div>
+      </button>
+    </div>
+  </div>
+ 
+</div>
+ 
+<!-- MODAL: ALBUM MPYA -->
+<div class="modal-bg" id="album-modal">
+  <div class="modal-box">
+    <div class="modal-title">Unda Album Mpya</div>
+    <form method="POST" action="">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_album">
+      <div class="modal-field">
+        <label>Jina la Album</label>
+        <input type="text" name="album_name" placeholder="Mfano: Ceremony, Reception..." required>
+        <label>Maelezo (Hiari)</label>
+        <input type="text" name="album_description" placeholder="Maelezo mafupi...">
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-gold">Unda Album</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('album-modal').classList.remove('open')">Ghairi</button>
+      </div>
+    </form>
+  </div>
+</div>
+ 
+<!-- Picha zote kwa lightbox -->
+{% for photo in photos %}
+  <div class="gallery-photo" data-src="{{ photo.image.url }}" data-caption="{{ photo.caption }}" style="display:none"></div>
+{% endfor %}
+ 
+{% endblock %}
+ 
+{% block extra_js %}
+<script>
+  // TABS
+  function showTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+ 
+  // FILTER PICHA
+  function filterPhotos() {
+    const albumVal = document.getElementById('album-filter').value;
+    const favVal = document.getElementById('fav-filter').value;
+    document.querySelectorAll('.photo-item').forEach(item => {
+      const matchAlbum = !albumVal || item.dataset.album === albumVal;
+      const matchFav = !favVal || item.dataset.fav === favVal;
+      item.style.display = (matchAlbum && matchFav) ? '' : 'none';
+    });
+  }
+ 
+  // BULK SELECTION
+  function updateBulkBar() {
+    const checked = document.querySelectorAll('.photo-select:checked');
+    const bar = document.getElementById('bulk-bar');
+    document.getElementById('bulk-count').textContent = checked.length + ' zimechaguliwa';
+    bar.classList.toggle('show', checked.length > 0);
+  }
+ 
+  function clearSelection() {
+    document.querySelectorAll('.photo-select:checked').forEach(cb => cb.checked = false);
+    document.getElementById('bulk-bar').classList.remove('show');
+  }
+ 
+  function bulkDelete() {
+    const checked = document.querySelectorAll('.photo-select:checked');
+    if (!confirm('Futa picha ' + checked.length + ' zilizochaguliwa?')) return;
+    const pks = Array.from(checked).map(cb => cb.dataset.pk);
+    let done = 0;
+    pks.forEach(pk => {
+      fetch('/picha/' + pk + '/futa/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrf() }
+      }).then(r => r.json()).then(data => {
+        if (data.status === 'ok') {
+          const el = document.getElementById('photo-' + pk);
+          if (el) el.remove();
+        }
+        done++;
+        if (done === pks.length) { document.getElementById('bulk-bar').classList.remove('show'); }
+      });
+    });
+  }
+ 
+  // FUTA PICHA MOJA
+  function deletePhoto(pk, btn) {
+    if (!confirm('Futa picha hii?')) return;
+    fetch('/picha/' + pk + '/futa/', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': getCsrf() }
+    }).then(r => r.json()).then(data => {
+      if (data.status === 'ok') {
+        const el = document.getElementById('photo-' + pk);
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }
+    });
+  }
+ 
+  // FUTA VIDEO
+  function deleteVideo(pk, btn) {
+    if (!confirm('Futa video hii?')) return;
+    fetch('/video/' + pk + '/futa/', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': getCsrf() }
+    }).then(r => r.json()).then(data => {
+      if (data.status === 'ok') {
+        const el = document.getElementById('video-' + pk);
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }
+    });
+  }
+ 
+  function getCsrf() {
+    return document.cookie.split('; ').find(r => r.startsWith('csrftoken='))?.split('=')[1] || '';
+  }
+ 
+  // Close modal ukibonyeza nje
+  document.getElementById('album-modal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+</script>
+{% endblock %}

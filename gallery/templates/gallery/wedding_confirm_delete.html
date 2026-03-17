@@ -1,0 +1,33 @@
+{% extends "gallery/base.html" %}
+{% block title %}Futa Harusi — MC Weddings{% endblock %}
+
+{% block extra_css %}
+<style>
+  .delete-wrap { max-width: 500px; margin: 6rem auto; padding: 0 2rem; text-align: center; }
+  .delete-icon { font-size: 3rem; margin-bottom: 1.5rem; }
+  .delete-wrap h1 { font-family: var(--font-display); font-size: 2rem; font-weight: 300; color: var(--ink); margin-bottom: 0.8rem; }
+  .delete-wrap p { color: var(--ink-muted); font-size: 14px; line-height: 1.7; margin-bottom: 2rem; }
+  .delete-wedding-name { font-family: var(--font-display); font-size: 1.3rem; font-style: italic; color: var(--ink); margin: 1rem 0; }
+  .delete-actions { display: flex; gap: 1rem; justify-content: center; }
+  .btn-danger { background: #c0392b; color: white; border: none; }
+  .btn-danger:hover { background: #e74c3c; color: white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-wrap">
+  <div class="delete-icon">&#9888;</div>
+  <h1>Futa Harusi?</h1>
+  <p>Unakusudia kufuta harusi hii pamoja na <strong>picha na video zake zote</strong>. Kitendo hiki hakiwezi kurudishwa.</p>
+  <div class="delete-wedding-name">{{ wedding }}</div>
+  <p style="font-size:13px">{{ wedding.total_photos }} picha &mdash; {{ wedding.total_videos }} video zitafutwa</p>
+
+  <div class="delete-actions">
+    <form method="POST">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Ndio, Futa</button>
+    </form>
+    <a href="{% url 'gallery:dashboard' %}" class="btn btn-outline">Hapana, Rudi</a>
+  </div>
+</div>
+{% endblock %}
